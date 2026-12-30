@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "id": "custom.batteryhub",
+  "name": "外设电量",
+  "icon": "🔋",
+  "description": "查看无线外设电量和雷蛇扩展坞连接状态。",
+  "defaultSize": {
+    "width": 310,
+    "height": 204
+  },
+  "design": {
+    "density": "compact",
+    "accent": "cyan",
+    "typography": "numeric",
+    "material": "outline"
+  },
+  "state": {
+    "snapshot": ""
+  },
+  "script": {
+    "entry": "logic.js",
+    "tickIntervalMs": 15000
+  },
+  "sources": [
+    {
+      "id": "battery",
+      "type": "fileText",
+      "path": "%LOCALAPPDATA%\\WirelessBattery\\status.json",
+      "intervalMs": 10000,
+      "stateKey": "snapshot"
+    }
+  ],
+  "capsule": {
+    "title": "电量",
+    "glyph": "🔋",
+    "summary": "${$computed.summary}",
+    "badge": "${$computed.badge}",
+    "badgeIsWarning": "${$computed.warning}",
+    "progress": "${$computed.minimum}",
+    "enableBounceOnUpdate": false,
+    "primaryAction": {
+      "icon": "refresh",
+      "tooltip": "重读本地电量",
+      "onClick": {
+        "type": "source.refresh",
+        "targetId": "battery"
+      }
+    }
+  },
+  "root": "body",
+  "elements": {
+    "body": {
+      "type": "Stack",
+      "spacing": 1,
+      "padding": "10,4",
+      "children": [
+        "footer",
+        "devices"
+      ]
+    },
+    "devices": {
+      "type": "List",
+      "items": "$computed.rows",
+      "variant": "divided",
+      "itemTemplate": "row",
+      "emptyState": {
+        "icon": "battery",
+        "title": "暂无电量读数"
+      }
+    },
+    "row": {
+      "type": "Stack",
+      "spacing": 3,
+      "padding": "0,4",
+      "children": [
+        "pair",
+        "meter"
+      ]
+    },
+    "pair": {
+      "type": "Grid",
+      "columns": "*,Auto",
+      "spacing": 8,
+      "children": [
+        "name",
+        "level"
+      ]
+    },
+    "name": {
+      "type": "Text",
+      "style": "bodyStrong",
+      "text": "${$item.name}",
+      "maxLines": 1
+    },
+    "level": {
+      "type": "Text",
+      "style": "bodyStrong",
+      "color": "${$item.color}",
+      "text": "${$item.level}"
+    },
+    "meter": {
+      "type": "ProgressBar",
+      "progress": "${$item.value}",
+      "max": 100,
+      "variant": "segmented",
+      "height": 6,
+      "color": "${$item.color}"
+    },
+    "footer": {
+      "type": "Grid",
+      "columns": "*,Auto",
+      "children": [
+        "status",
+        "refresh"
+      ]
+    },
+    "status": {
+      "type": "Text",
+      "style": "bodyStrong",
+      "color": "${$computed.statusColor}",
+      "text": "${$computed.status}",
+      "maxLines": 1
+    },
+    "refresh": {
+      "type": "IconButton",
+      "icon": "refresh",
+      "size": 24,
+      "tooltip": "重读本地电量",
+      "onClick": {
+        "type": "source.refresh",
+        "targetId": "battery"
+      }
+    }
+  }
+}
