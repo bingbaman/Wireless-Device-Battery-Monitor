@@ -26,12 +26,17 @@ int main(){
  {
   states = {{0x0F52, {true, 0, false}}, {0x00E6, {true, 0, false}}};
   PollContext dock;
-  dock.colls = {Coll(0x0F52), Coll(0x00E6)};
+  dock.colls = {Coll(0x0F52), Coll(0x00E6), Coll(0x0F52)};
   PollRazer(dock);
   assert(dock.IsClaimed(0x1532, 0x0F52));
   assert(!dock.lookedUp.count({0x1532, 0x0F52}));
   assert(dock.out.size() == 1 && dock.out[0].key == L"razer:00E6");
   assert(dock.out[0].connected && dock.out[0].percent == 0);
+  assert(dock.accessories.size() == 1 && dock.accessories[0].key == L"razer:0F52");
+  PollContext unplugged;
+  unplugged.colls = {Coll(0x00E6)};
+  PollRazer(unplugged);
+  assert(unplugged.accessories.empty() && unplugged.out.size() == 1);
  }
  for(bool reverse:{false,true})for(bool firstOnline:{false,true})for(int raw:{0,38,255}){
   states={{0x02D5,{firstOnline,firstOnline?raw:0,firstOnline}},{0x02D7,{!firstOnline,firstOnline?0:raw,!firstOnline}}};
